@@ -1,0 +1,25 @@
+Hour,Ambient_Temp,Load_Factor,Context
+00:00,22.1,0.45,Nighttime low demand
+01:00,21.5,0.40,Minimum baseload
+02:00,21.0,0.38,
+03:00,20.6,0.35,
+04:00,20.2,0.35,Nighttime absolute minimum
+05:00,20.0,0.40,Early risers
+06:00,20.8,0.52,Morning ramp up begins
+07:00,22.4,0.65,
+08:00,24.1,0.72,Morning peak (Commercial/Industrial start)
+09:00,26.0,0.75,
+10:00,28.3,0.70,
+11:00,30.5,0.68,Mid-day solar offset / lower industrial use
+12:00,32.0,0.65,Peak solar hour / High ambient
+13:00,33.4,0.66,Highest daily ambient temperature
+14:00,33.8,0.70,
+15:00,33.2,0.78,Evening ramp begins
+16:00,32.1,0.85,Air conditioning loads kicking in
+17:00,30.7,0.95,People returning home
+18:00,29.1,1.05,Peak Load Hour (Slightly overloaded at 52.5 MVA)
+19:00,27.8,1.10,Maximum Daily Peak Load (55 MVA)
+20:00,26.5,1.00,
+21:00,25.3,0.88,Demand starts to taper off
+22:00,24.2,0.70,
+23:00,23.1,0.55,System winding down
