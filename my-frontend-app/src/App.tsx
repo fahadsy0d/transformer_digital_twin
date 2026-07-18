@@ -1,77 +1,70 @@
-import { useEffect, useState } from "react";
-import Cards from "./components/Cards";
-import Graphs from "./components/Graphs";
+import { EmptyState } from "./components/EmptyState";
+import { ChartSkeleton } from "./components/ChartSkeleton";
+import { Header } from "./components/Header";
+import { StaleBanner } from "./components/StaleBanner";
+import { StatCard, StatCardSkeleton } from "./components/StatCard";
+import { StatusFooter } from "./components/StatusFooter";
+import { TrendCharts } from "./components/TrendCharts";
+import { useTransformerFeed } from "./hooks/useTransformerFeed";
+import { getTrend } from "./lib/format";
 
-// Define the shape of a single metric data point
-interface TransformerMetrics {
-  timestamp: string;
-  top_oil_temp: number;
-  hot_spot_temp: number;
-  load_factor: number;
-}
+const TRANSFORMER_ID = "transformer_1";
 
 function App() {
-  // Store the full historical array returned by /history
-  const [history, setHistory] = useState<TransformerMetrics[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const { history, latest, previous, connection, msSinceUpdate } = useTransformerFeed();
 
-  useEffect(() => {
-    const fetchHistory = async () => {
-      try {
-        const response = await fetch("http://localhost:8000/history");
-        if (!response.ok) throw new Error("Server communication issue");
-        
-        const data: TransformerMetrics[] = await response.json();
-        setHistory(data);
-        setError(null);
-      } catch (err) {
-        console.error("Error fetching history:", err);
-        setError("Failed to stream data from Digital Twin.");
-      }
-    };
-
-    // 1. Fetch immediately when the component mounts
-    fetchHistory();
-
-    // 2. Poll the history endpoint every 1000ms (1 second)
-    const interval = setInterval(fetchHistory, 1000);
-
-    // 3. Clean up the interval if the user navigates away or component unmounts
-    return () => clearInterval(interval);
-  }, []);
-
-  // Get the absolute latest data point from the end of our history array
-  const latestData = history.length > 0 ? history[history.length - 1] : null;
+  const isLoading = connection === "loading";
+  const hasReading = latest !== null;
 
   return (
-    <div className="p-4 bg-emerald-400  gap-4">
-      <div className="p-4 bg-stone-900 rounded-xl shadow border border-stone-500 ">
-        <p className="text-emerald-400 font-bold">Transformer Digital Twin</p>
-        <p className="p-4 text-stone-100 font-semibold text-xs">transformer_1</p>
-        
-        <div className="p-4 bg-stone-200 rounded text-sm text-stone-800 ">
-          <p className="p-4">// Automatically feeds the newest real-time tick to your cards</p>
-          <p className="p-4 border border-stone-500  rounded-xl shadow font-bold text-center ">{latestData?.timestamp}</p>
-          {error && (
-            <p className="text-red-500 font-medium ">{error}</p>
-          )}
+    <div className="min-h-screen bg-canvas px-4 py-6 font-sans text-ink sm:px-6 sm:py-10">
+      <div className="mx-auto flex max-w-5xl flex-col gap-5 rounded-2xl border border-divider bg-panel p-5 shadow-2xl sm:p-6">
+        <Header transformerId={TRANSFORMER_ID} connection={connection} />
 
-          {latestData ? (<>
-          <div className="grid grid-cols-12 gap-4">
-            
-            <Cards  dataName ={"top_oil_temp"} data={latestData.top_oil_temp} />
-            <Cards  dataName ={"hot_spot_temp"} data={latestData.hot_spot_temp} />
-            <Cards  dataName ={"load_factor"} data={latestData.load_factor} />
-          </div> <div>
-            <Graphs />
-          </div>
-          </>) : (
-            <p className="text-stone-500 animate-pulse">
-              Waiting for real-time simulation feed...
-            </p>
-            
-          )}
-        </div>
+        {connection === "stale" && hasReading && <StaleBanner msSinceUpdate={msSinceUpdate} />}
+
+        {isLoading ? (
+          <>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <StatCardSkeleton />
+              <StatCardSkeleton />
+              <StatCardSkeleton />
+            </div>
+            <ChartSkeleton />
+          </>
+        ) : !hasReading || !latest ? (
+          <EmptyState connection={connection} />
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <StatCard
+                metric="top_oil_temp"
+                value={latest.top_oil_temp}
+                trend={getTrend(latest.top_oil_temp, previous?.top_oil_temp)}
+              />
+              <StatCard
+                metric="hot_spot_temp"
+                value={latest.hot_spot_temp}
+                trend={getTrend(latest.hot_spot_temp, previous?.hot_spot_temp)}
+              />
+              <StatCard
+                metric="load_factor"
+                value={latest.load_factor}
+                trend={getTrend(latest.load_factor, previous?.load_factor)}
+              />
+            </div>
+
+            <div className="p-4 border rounded-md border-stone-600">
+              <TrendCharts history={history} />
+            </div>
+          </>
+        )}
+
+        <StatusFooter
+          connection={connection}
+          lastTimestamp={latest?.timestamp}
+          msSinceUpdate={msSinceUpdate}
+        />
       </div>
     </div>
   );

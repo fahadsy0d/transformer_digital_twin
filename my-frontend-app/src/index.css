@@ -1,1 +1,58 @@
 @import "tailwindcss";
+
+/*
+  Design tokens for the transformer digital twin dashboard.
+  Palette is data-first, not brand-first: canvas/panel/ink neutrals carry the
+  UI, and the three status hues (normal/warning/critical) are reserved
+  exclusively for thermal state - they never appear as decoration.
+  Keep these hex values in sync with src/lib/colors.ts.
+*/
+@theme {
+  --color-canvas: #0f1419;
+  --color-panel: #1b2129;
+  --color-divider: #2a323c;
+  --color-muted: #8b96a5;
+  --color-ink: #f4f6f8;
+
+  --color-normal: #3ddc84;
+  --color-warning: #f5a623;
+  --color-critical: #e5484d;
+
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background-color: var(--color-normal);
+    color: var(--color-canvas);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-normal);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motion-safe-pulse,
+    .motion-safe-shimmer {
+      animation: none !important;
+    }
+  }
+}
